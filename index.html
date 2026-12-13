@@ -1,0 +1,832 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Message From Zaun</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #050809;
+    color: #eee5d2;
+    font-family: Georgia, serif;
+    overflow-x: hidden;
+}
+
+.scene {
+    min-height: 100vh;
+    position: relative;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 30px;
+    isolation: isolate;
+}
+
+.scene.active {
+    display: flex;
+    animation: reveal 1.5s ease;
+}
+
+@keyframes reveal {
+    from {
+        opacity: 0;
+        transform: scale(1.025);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.background {
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    background-size: cover;
+    background-position: center;
+}
+
+#scene1 .background,
+#scene4 .background {
+    background-image:
+        linear-gradient(#03080766, #030807dd),
+        url("assets/silhouette.webp");
+}
+
+#scene2 .background {
+    background-image:
+        linear-gradient(90deg, #050809ee, #05080944),
+        url("assets/silco.webp");
+    background-position: center right;
+}
+
+#scene3 .background {
+    background:
+        radial-gradient(
+            ellipse at center,
+            #382050,
+            #101a1a 45%,
+            #050809 80%
+        );
+}
+
+.smoke {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.smoke::before,
+.smoke::after {
+    content: "";
+    position: absolute;
+    width: 150%;
+    height: 100%;
+    background:
+        radial-gradient(
+            ellipse,
+            #00c89625,
+            transparent 65%
+        );
+    filter: blur(45px);
+    animation: smokeMove 12s infinite alternate ease-in-out;
+}
+
+.smoke::after {
+    background:
+        radial-gradient(
+            ellipse,
+            #8b36cb25,
+            transparent 65%
+        );
+    animation-duration: 18s;
+    animation-direction: alternate-reverse;
+}
+
+@keyframes smokeMove {
+    from {
+        transform: translate(-25%, -15%);
+    }
+    to {
+        transform: translate(10%, 20%);
+    }
+}
+
+.subtitle {
+    color: #c7a76c;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 6px;
+    margin-bottom: 25px;
+}
+
+h1 {
+    font-size: clamp(42px, 7vw, 90px);
+    font-weight: normal;
+    line-height: 1.1;
+    text-shadow: 0 0 35px #00c89655;
+}
+
+.gold {
+    color: #e4c58b;
+}
+
+button {
+    padding: 16px 32px;
+    margin-top: 28px;
+    background: linear-gradient(
+        135deg,
+        #102d28,
+        #080e10
+    );
+    color: #e4c58b;
+    border: 1px solid #b99a64;
+    font-family: Georgia, serif;
+    font-size: 15px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: 0.4s;
+    box-shadow: 0 0 20px #00c89625;
+}
+
+button:hover {
+    background: #1b4237;
+    box-shadow: 0 0 30px #00c89670;
+    transform: translateY(-3px);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.message-container {
+    max-width: 600px;
+    text-align: left;
+    margin-right: auto;
+    padding: 30px;
+}
+
+#message {
+    white-space: pre-wrap;
+    font-size: clamp(17px, 2vw, 23px);
+    line-height: 1.8;
+    min-height: 300px;
+    margin-top: 30px;
+    text-shadow: 0 2px 10px black;
+}
+
+.legend {
+    margin-top: 20px;
+    letter-spacing: 6px;
+    color: #c4a3d9;
+    font-size: 18px;
+}
+
+#birthday-title {
+    color: #ebcf97;
+    animation: goldenGlow 3s infinite alternate;
+}
+
+@keyframes goldenGlow {
+    from {
+        text-shadow: 0 0 10px #dcb05a33;
+    }
+    to {
+        text-shadow: 0 0 35px #e8ba7088;
+    }
+}
+
+/* Birthday cake */
+
+.cake {
+    position: relative;
+    margin: 100px auto 20px;
+    width: 240px;
+}
+
+.layer-top,
+.layer-bottom {
+    position: relative;
+    margin: auto;
+    background: linear-gradient(
+        90deg,
+        #201326,
+        #593b5d,
+        #261a29
+    );
+    border: 2px solid #aa884e;
+    border-radius: 12px;
+    box-shadow: 0 10px 20px #0008;
+}
+
+.layer-top {
+    width: 160px;
+    height: 65px;
+}
+
+.layer-bottom {
+    width: 240px;
+    height: 85px;
+}
+
+.layer-top::after,
+.layer-bottom::after {
+    content: "";
+    position: absolute;
+    bottom: 12px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: #c9a66b;
+}
+
+.candles {
+    position: absolute;
+    top: -65px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: flex-end;
+    gap: 22px;
+}
+
+.candle {
+    position: relative;
+    width: 12px;
+    height: 65px;
+    background: repeating-linear-gradient(
+        -35deg,
+        #eacb8c 0px,
+        #eacb8c 8px,
+        #856942 8px,
+        #856942 12px
+    );
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.flame {
+    position: absolute;
+    top: -34px;
+    left: -3px;
+    width: 18px;
+    height: 30px;
+    border-radius: 50% 50% 45% 45%;
+    background: linear-gradient(
+        #ff9b26,
+        #ffdf75,
+        #ffffff
+    );
+    box-shadow:
+        0 0 15px orange,
+        0 0 35px #ffb12d;
+    animation: flicker 0.6s infinite alternate;
+}
+
+@keyframes flicker {
+    from {
+        transform: rotate(-5deg) scale(0.9);
+    }
+    to {
+        transform: rotate(5deg) scale(1.1);
+    }
+}
+
+.flame.out {
+    opacity: 0;
+    animation: none;
+    transition: opacity 0.5s;
+}
+
+#wish {
+    margin-top: 25px;
+    color: #e5c58c;
+    font-size: 20px;
+}
+
+#particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.sound {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    z-index: 20;
+    padding: 12px 18px;
+    margin: 0;
+    font-size: 12px;
+}
+
+.progress {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    color: #c7a76c;
+    font-size: 12px;
+    letter-spacing: 3px;
+    z-index: 20;
+}
+
+@media (max-width: 600px) {
+    #scene2 {
+        justify-content: flex-end;
+    }
+
+    #scene2 .background {
+        background-position: 75% center;
+        background-image:
+            linear-gradient(
+                transparent,
+                #050809ee 65%
+            ),
+            url("assets/silco.webp");
+    }
+
+    .message-container {
+        padding: 0;
+        margin-top: 220px;
+    }
+
+    #message {
+        min-height: auto;
+        font-size: 16px;
+    }
+
+    .scene {
+        padding: 25px 20px 70px;
+    }
+
+    .subtitle {
+        letter-spacing: 3px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+
+<button class="sound" onclick="toggleSound()">
+    ♫ Sound Off
+</button>
+
+<div class="progress" id="progress">
+    01 / 04
+</div>
+
+<audio id="music" loop preload="none">
+    <source src="assets/ambience.mp3" type="audio/mpeg">
+</audio>
+
+<!-- SCENE 1 -->
+
+<section class="scene active" id="scene1">
+
+    <div class="background"></div>
+    <div class="smoke"></div>
+
+    <p class="subtitle">
+        From the depths of Zaun
+    </p>
+
+    <h1>
+        A message awaits you<br>
+        <span class="gold">from Zaun...</span>
+    </h1>
+
+    <button onclick="showScene(2)">
+        ENTER ZAUN ↗
+    </button>
+
+</section>
+
+<!-- SCENE 2 -->
+
+<section class="scene" id="scene2">
+
+    <div class="background"></div>
+    <div class="smoke"></div>
+
+    <div class="message-container">
+
+        <p class="subtitle">
+            A personal message
+        </p>
+
+        <h1 class="gold">Silco</h1>
+
+        <p id="message"></p>
+
+        <button onclick="showScene(3)">
+            CONTINUE ↗
+        </button>
+
+        <button onclick="finishMessage()">
+            SKIP ANIMATION
+        </button>
+
+    </div>
+
+</section>
+
+<!-- SCENE 3 -->
+
+<section class="scene" id="scene3">
+
+    <div class="background"></div>
+    <div class="smoke"></div>
+
+    <h1 id="birthday-title"></h1>
+
+    <p class="legend">
+        BECOME A LEGEND.
+    </p>
+
+    <div class="cake">
+
+        <div class="candles">
+
+            <div class="candle" onclick="extinguish(this)">
+                <div class="flame"></div>
+            </div>
+
+            <div class="candle" onclick="extinguish(this)">
+                <div class="flame"></div>
+            </div>
+
+            <div class="candle" onclick="extinguish(this)">
+                <div class="flame"></div>
+            </div>
+
+        </div>
+
+        <div class="layer-top"></div>
+        <div class="layer-bottom"></div>
+
+    </div>
+
+    <p id="wish">Make a wish.</p>
+
+    <button id="blow" onclick="blowCandles()">
+        BLOW OUT THE CANDLES
+    </button>
+
+    <button onclick="showScene(4)">
+        THE FINAL WORD ↗
+    </button>
+
+</section>
+
+<!-- SCENE 4 -->
+
+<section class="scene" id="scene4">
+
+    <div class="background"></div>
+    <div class="smoke"></div>
+
+    <p class="subtitle">
+        Silco's final word
+    </p>
+
+    <h1>
+        The world is<br>
+        <span class="gold">yours to shape.</span>
+    </h1>
+
+    <button onclick="replay()">
+        REPLAY EXPERIENCE ↻
+    </button>
+
+</section>
+
+<script>
+
+/* CHANGE BIRTHDAY NAME HERE */
+
+const NAME = "Amaraa";
+
+/* Birthday message */
+
+const params = new URLSearchParams(window.location.search);
+const birthdayName = (params.get("name") || NAME).slice(0, 48);
+
+const message = `
+Another year. Another step toward greatness.
+
+Never let the world decide who you should become.
+
+True power comes from having the courage to shape your own destiny.
+
+Happy Birthday, ${birthdayName}.
+
+May your ambition burn brighter than the lights of Zaun.
+`.trim();
+
+const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+).matches;
+
+let currentScene = 1;
+let typingTimer;
+let musicPlaying = false;
+
+document.getElementById("birthday-title").textContent =
+    "HAPPY BIRTHDAY, " + birthdayName.toUpperCase();
+
+document.title = "Happy Birthday, " + birthdayName;
+
+/* Scene navigation */
+
+function showScene(number) {
+
+    clearTimeout(typingTimer);
+
+    document.querySelectorAll(".scene").forEach(scene => {
+        scene.classList.remove("active");
+    });
+
+    document.getElementById("scene" + number)
+        .classList.add("active");
+
+    currentScene = number;
+
+    document.getElementById("progress").textContent =
+        "0" + number + " / 04";
+
+    window.scrollTo(0, 0);
+
+    if (number === 2) {
+        startTypewriter();
+    }
+
+    if (number === 3) {
+        resetCandles();
+        createFireworks();
+    }
+}
+
+/* Typewriter */
+
+function startTypewriter() {
+
+    clearTimeout(typingTimer);
+
+    const output = document.getElementById("message");
+
+    output.textContent = "";
+
+    if (reducedMotion) {
+        finishMessage();
+        return;
+    }
+
+    let index = 0;
+
+    function type() {
+
+        if (currentScene !== 2) return;
+
+        if (index < message.length) {
+
+            output.textContent += message[index];
+
+            index++;
+
+            typingTimer = setTimeout(type, 30);
+        }
+    }
+
+    type();
+}
+
+function finishMessage() {
+
+    clearTimeout(typingTimer);
+
+    document.getElementById("message").textContent = message;
+}
+
+/* Birthday candles */
+
+function extinguish(candle) {
+
+    candle.querySelector(".flame").classList.add("out");
+
+    const remaining = document.querySelectorAll(
+        ".flame:not(.out)"
+    );
+
+    if (remaining.length === 0) {
+        blowCandles();
+    }
+}
+
+function blowCandles() {
+
+    document.querySelectorAll(".flame").forEach(flame => {
+        flame.classList.add("out");
+    });
+
+    document.getElementById("wish").textContent =
+        "May your wish become reality.";
+
+    document.getElementById("blow").disabled = true;
+
+    createFireworks();
+}
+
+function resetCandles() {
+
+    document.querySelectorAll(".flame").forEach(flame => {
+        flame.classList.remove("out");
+    });
+
+    document.getElementById("blow").disabled = false;
+
+    document.getElementById("wish").textContent =
+        "Make a wish.";
+}
+
+/* Music */
+
+async function toggleSound() {
+
+    const music = document.getElementById("music");
+    const button = document.querySelector(".sound");
+
+    if (musicPlaying) {
+
+        music.pause();
+        musicPlaying = false;
+        button.textContent = "♫ Sound Off";
+
+    } else {
+
+        try {
+
+            music.volume = 0.5;
+
+            await music.play();
+
+            musicPlaying = true;
+
+            button.textContent = "♫ Sound On";
+
+        } catch {
+
+            button.textContent = "Sound unavailable";
+        }
+    }
+}
+
+/* Replay */
+
+function replay() {
+
+    resetCandles();
+
+    fireworks = [];
+
+    showScene(1);
+}
+
+/* Animated particles and fireworks */
+
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+
+let particles = [];
+let fireworks = [];
+
+function resizeCanvas() {
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+window.addEventListener("resize", resizeCanvas);
+
+resizeCanvas();
+
+for (let i = 0; i < 65; i++) {
+
+    particles.push({
+
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        radius: Math.random() * 2 + 0.4,
+        speed: Math.random() * 0.5 + 0.1
+
+    });
+}
+
+function createFireworks() {
+
+    if (reducedMotion) return;
+
+    for (let j = 0; j < 4; j++) {
+
+        const x = Math.random() * canvas.width;
+        const y = Math.random() * canvas.height * 0.6;
+
+        for (let i = 0; i < 45; i++) {
+
+            const angle = Math.random() * Math.PI * 2;
+            const speed = Math.random() * 4 + 1;
+
+            fireworks.push({
+
+                x,
+                y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                life: 1,
+                color: Math.random() > 0.5
+                    ? "195,110,255"
+                    : "255,210,120"
+
+            });
+        }
+    }
+}
+
+function animate() {
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    particles.forEach(p => {
+
+        ctx.beginPath();
+
+        ctx.fillStyle = currentScene === 3
+            ? "#deba79"
+            : "#58bb99";
+
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = ctx.fillStyle;
+
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+
+        ctx.fill();
+
+        p.y -= p.speed;
+
+        if (p.y < 0) {
+            p.y = canvas.height;
+            p.x = Math.random() * canvas.width;
+        }
+    });
+
+    ctx.shadowBlur = 0;
+
+    fireworks = fireworks.filter(p => p.life > 0);
+
+    fireworks.forEach(p => {
+
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.03;
+        p.life -= 0.012;
+
+        ctx.fillStyle =
+            "rgba(" + p.color + "," + p.life + ")";
+
+        ctx.fillRect(p.x, p.y, 3, 3);
+    });
+
+    if (!reducedMotion) {
+        requestAnimationFrame(animate);
+    }
+}
+
+animate();
+
+</script>
+
+</body>
+</html>
